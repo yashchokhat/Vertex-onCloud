@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { gate, fadeDuration } from "./gate";
 import { Onboarding, ONBOARD_STORAGE_KEY } from "./Onboarding";
+import { EnvCheck } from "./EnvCheck";
 import "./setup.css";
 
 declare global {
@@ -175,14 +176,6 @@ function LightningOverlay() {
           strokeLinejoin="round"
         />
       </svg>
-      <svg className="boltB" viewBox="0 0 28 40" fill="none">
-        <path
-          d="M17 2L4 21h9l-2 17 13-19h-9l2-17z"
-          stroke="#44eafa"
-          strokeWidth="1.4"
-          strokeLinejoin="round"
-        />
-      </svg>
       <span className="boltSweep" />
     </span>
   );
@@ -218,6 +211,7 @@ function Root({ send, Primary }: { send: Send; Primary: Primary }) {
   const [showOnboard, setShowOnboard] = useState(
     () => !hasCompletedOnboarding(),
   );
+  const [checkingEnv, setCheckingEnv] = useState(false);
   const [id, choose] = useState<Cloud>(),
     [status, setStatus] = useState<Partial<Record<Cloud, string>>>({});
   const [error, fail] = useState(""),
@@ -235,7 +229,7 @@ function Root({ send, Primary }: { send: Send; Primary: Primary }) {
   }, []);
 
   useEffect(() => {
-    if (showOnboard || id) return;
+    if (showOnboard || checkingEnv || id) return;
     const n = seq.current;
     document.querySelector<HTMLElement>(".choose h1")?.focus();
     for (const Provider of clouds) {
@@ -251,7 +245,7 @@ function Root({ send, Primary }: { send: Send; Primary: Primary }) {
             setStatus((x) => ({ ...x, [Provider]: "Check on open" }));
         });
     }
-  }, [id, showOnboard]);
+  }, [id, showOnboard, checkingEnv]);
 
   async function select(Provider: Cloud) {
     if (!activeClouds.has(Provider) || active.current) return;
@@ -283,7 +277,24 @@ function Root({ send, Primary }: { send: Send; Primary: Primary }) {
   }
 
   if (showOnboard) {
-    return <Onboarding onDone={() => setShowOnboard(false)} />;
+    return (
+      <Onboarding
+        onDone={() => {
+          setShowOnboard(false);
+          setCheckingEnv(true);
+        }}
+      />
+    );
+  }
+
+  if (checkingEnv) {
+    return (
+      <EnvCheck
+        send={send}
+        silentIfReady
+        onReady={() => setCheckingEnv(false)}
+      />
+    );
   }
 
   if (id && session) {
@@ -320,7 +331,13 @@ function Root({ send, Primary }: { send: Send; Primary: Primary }) {
     return (
       <main className="directLaunch" aria-busy="true" aria-live="polite">
         <div className="directLaunchInner">
-          <img src="./vertex.png" alt="" width="56" height="56" />
+          <img
+            src="./vertex-loading.gif"
+            alt=""
+            width="84"
+            height="84"
+            draggable={false}
+          />
           <div className="directBar" aria-hidden="true" />
           <span>Opening {names[id]}…</span>
         </div>
@@ -375,6 +392,13 @@ function Root({ send, Primary }: { send: Send; Primary: Primary }) {
           })}
         </div>
         <div className="chooseFoot">
+          <button
+            type="button"
+            className="replayIntroBtn"
+            onClick={() => setCheckingEnv(true)}
+          >
+            Check environment
+          </button>
           <button
             type="button"
             className="replayIntroBtn"
@@ -478,7 +502,13 @@ function Panel({
     return (
       <main className="directLaunch" aria-busy="true" aria-live="polite">
         <div className="directLaunchInner">
-          <img src="./vertex.png" alt="" width="56" height="56" />
+          <img
+            src="./vertex-loading.gif"
+            alt=""
+            width="84"
+            height="84"
+            draggable={false}
+          />
           <div className="directBar" aria-hidden="true" />
           <span>{s?.Step || `Launching ${names[id]} Console…`}</span>
         </div>

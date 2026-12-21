@@ -85,6 +85,11 @@ func (d *Desktop) Dispatch(q Request) Reply {
 	return Reply{Data: data}
 }
 func (d *Desktop) handle(q Request) (any, error) {
+	if q.Method == "env:check" {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		return CheckEnvironment(ctx), nil
+	}
 	p, ok := providers[q.Provider]
 	if !ok {
 		return nil, errors.New("Unknown provider")

@@ -1,68 +1,166 @@
-# Vertex onCloud · Floci AWS setup
+<p align="center">
+  <img src="assets/readme-banner.svg" alt="Vertex onCloud — Local Cloud Console" width="100%" />
+</p>
 
-Open **bin/Vertex onCloud.app** on this Mac. After the original 1.2-second splash, review the detected engine, proposed downloads, storage and loopback address. Choose **Auto Setup**, **Start Floci** or **Connect existing** as offered. Installation runs in the background. Complete any OS authorization or Docker Desktop terms yourself. If a restart is needed, reopen Vertex and recheck. No installer runs on launch.
+<p align="center">
+  <a href="https://github.com/yashchokhat/Vertex-onCloud/actions/workflows/ci.yml">
+    <img src="https://github.com/yashchokhat/Vertex-onCloud/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+  <img src="https://img.shields.io/badge/Go-1.27-44eafa?style=flat-square&logo=go&logoColor=060c15" alt="Go" />
+  <img src="https://img.shields.io/badge/Node-24-44eafa?style=flat-square&logo=node.js&logoColor=060c15" alt="Node" />
+  <img src="https://img.shields.io/badge/Floci-2.7.0-44eafa?style=flat-square&logo=docker&logoColor=060c15" alt="Floci 2.7.0" />
+  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-0d1c2e?style=flat-square" alt="Cross-platform" />
+  <img src="https://img.shields.io/badge/Cloud%20Cost-%240%20Local-0d1c2e?style=flat-square" alt="$0 Local" />
+</p>
 
-Vertex provides the desktop and setup experience. [Floci AWS](https://github.com/floci-io/floci/releases/tag/2.7.0) provides local AWS emulation. No AWS account, payment card, real credentials, host Java, Compose or host AWS CLI is required. This build stops at connection verification. The previous simulator, workspace database code, CLI, daemon, service consoles and Compose preview have been retired. Existing user data is not migrated or removed.
+**Vertex onCloud** is a local-first desktop cloud console built by **Yash P. Chokhat** at **Vertex Lab**. It pairs a fast, AWS-inspired management interface with [Floci](https://github.com/floci-io/floci/releases/tag/2.7.0) on `127.0.0.1:4566`, orchestrated by a native Go backend and Docker — zero cloud accounts, zero billing risk, and real SigV4 API behavior.
 
-## What runs locally
+---
 
-- The Go coordinator in `internal/setup` communicates with Docker Engine over a local Unix socket or Windows named pipe. The app reads the selected context without changing it. Remote hosts are rejected. The local [Floci image](https://floci.io/floci/configuration/docker-images/) needs Docker 23 or newer for zstd. Vertex requires **Engine 28+**, Linux ARM64 or AMD64 for [loopback publishing](https://docs.docker.com/engine/network/port-publishing/).
-- The [Docker Hub index for 2.7.0](https://hub.docker.com/layers/floci/floci/2.7.0/images/sha256-c5185559dce01b41dc416593aa3deb2405832744ad9b87cefad2800508f47d3a) is pinned to `floci/floci@sha256:a1e100040c3930a17ac3cf475a26688bd9c11b87ddfed37a3064259312338687`. When cached, it can start without a registry request. Setup downloads use external package sources and Docker Hub. Local checks run against the selected 127.0.0.1 port only.
-- Managed container `vertex-floci-<ID>` publishes 127.0.0.1:4566 by default. If occupied at first creation, another free port up to 4589 is proposed. Named volume `vertex-floci-<ID>-data` is mounted at /app/data with FLOCI_STORAGE_MODE=persistent and FLOCI_STORAGE_PERSISTENT_PATH=/app/data. Both resources carry the same dev.vertex.oncloud.installation label. No Docker socket is mounted into Floci. Closing Vertex leaves Floci and its data in place.
-- The [control endpoints](https://floci.io/floci/configuration/endpoints/) verify AWS identity, health, available metadata and managed initialization. A signed S3 ListBuckets request using dummy credentials in ap-south-1 must also succeed, even if no buckets exist. Ready connections are rechecked every 15 seconds. External Floci instances on 4566 stay externally managed and their storage guarantees are unknown.
+## Highlights
 
-## Recovery
+- **Direct-to-console experience** — Minimal startup splash, energized AWS provider selector (with Azure, GCP, and OCI staged behind frozen gates), and automatic reconnection without nagging setup popups.
+- **5-slide first-run onboarding** — Full-screen monochrome dark-navy & cyan Wojak visuals introducing the platform, creator stack arch, open-hood engine, cross-platform core, and upcoming Agentic AI workflows.
+- **Real AWS service consoles backed by Floci `2.7.0`:**
+  - **Amazon S3** — Bucket creation, Versioning, Properties, Permissions (Policy/CORS/Block Public Access/Ownership), Metrics & Filters, Lifecycle Management, `s3control` Access Points, object browser with Actions modal, previews, safe deletes, and automatic `301 PermanentRedirect` region resolution.
+  - **Amazon EC2** — Dashboard with host RAM capacity admission, Launch wizard (OS Quick Start, AMI↔architecture matching, EBS types, IMDSv2, User Data), sortable Instances table, Detail tabs, direct local Linux container Terminal connect (`bash -l` on Amazon Linux 2023), plus full CRUD tables for **EBS Volumes**, **Snapshots**, **VPCs**, **Subnets**, **Security Groups** (authorize & revoke rules), **Key Pairs**, **Elastic IPs**, **ENIs**, and **Launch Templates**.
+  - **AWS Lambda** — Function authoring with in-memory zipping, dark code editor, Test invoke presets, Function URL + CORS, Concurrency, Versions, Aliases, Resource Permissions, Tags, Ephemeral `/tmp` storage, and isolated `--network none` local Docker execution + Terminal connect.
+  - **Amazon ECS** — Clusters, Services (create/scale/delete), Tasks (run/stop), and Task definitions.
+- **Security & low-resource design:**
+  - Bound strictly to `127.0.0.1` with practice credentials (`test`/`test`) and zero real cloud endpoints.
+  - Host Docker socket is **never** mounted into emulator containers.
+  - Host-managed EC2/Lambda containers run unprivileged with CPU/RAM budgets protecting at least 2 GiB of host memory.
+  - Animations pause automatically when the window is hidden (`visibilitychange`) and respect `prefers-reduced-motion: reduce`.
 
-Configuration lives in `dev.vertex.oncloud/floci` under the user config directory (macOS ~/Library/Application Support, Linux XDG_CONFIG_HOME or ~/.config, Windows %AppData%). Keep connection.json with its installation ID, selected runtime profile, external flag and port. The empty setup.lock file uses an OS lock released on exit. A cached Docker Desktop installer may also be present. Credentials and service data do not belong here.
+---
 
-| Symptom | Recovery |
-| --- | --- |
-| Access denied or remote engine | Check docker context show and docker version from the same account. Select a local runtime you control. Prefer rootless Docker on Linux if socket access is restricted. Do not make the socket world-writable. |
-| Engine stopped or missing | Use the displayed plan. [Docker Desktop on Mac](https://docs.docker.com/desktop/setup/install/mac-install/) may request administrator authorization. With existing Homebrew, a dedicated [Colima](https://github.com/abiosoft/colima) profile named vertex is available. On [Windows](https://docs.docker.com/desktop/setup/install/windows-install/) enable virtualization, update WSL 2, use Linux containers and restart as prompted. |
-| Linux packages conflict | Inspect installed packages before following Docker's [Ubuntu](https://docs.docker.com/engine/install/ubuntu/) or [Fedora](https://docs.docker.com/engine/install/fedora/) guide. The automated path requires polkit and native package tools. On Ubuntu install curl and GnuPG first. No group membership is changed. |
-| Port blocked after creation | Leave other applications intact. Resolve the conflict on the saved port before retrying. A stopped managed instance reuses its binding. |
-| Download interrupted | Check internet access and free space, then retry. Reopen after cancellation to refresh actual state. An active OS installer may finish before cancellation takes effect. |
-| Health or S3 failed | Check Docker logs, local S3 service settings and the selected port. Start an external emulator yourself. Vertex does not change external permissions or call reset. |
-| Ownership mismatch | Compare the ID and labels before any manual repairs. Keep the volume. Restore the original connection.json from your own backup if necessary. |
+## Under the Hood
 
-Use **Copy AWS CLI command** on the connection screen for the current endpoint. This POSIX example uses only temporary local settings.
-
-```sh
-(unset AWS_PROFILE AWS_SESSION_TOKEN AWS_DEFAULT_PROFILE HTTP_PROXY HTTPS_PROXY http_proxy https_proxy
- AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test NO_PROXY=127.0.0.1 aws --endpoint-url http://127.0.0.1:4566 --region ap-south-1 --no-cli-pager s3api list-buckets)
+```mermaid
+flowchart LR
+    UI["React + Native Shell\n(Cocoa WKWebView / Wails v3)"] -->|IPC Bridge| Go["Go Core (internal/setup)\nSigV4 · Capacity · Ownership"]
+    Go -->|Loopback HTTP 127.0.0.1:4566| Floci["Floci AWS 2.7.0\nPersistent Volume · 139 APIs"]
+    Go -->|Unprivileged Local Socket| Guest["Isolated Docker Containers\nEC2 Shells · Lambda Local Run"]
 ```
 
-## Development
+<p align="center">
+  <img src="desktop/frontend/public/onboard-3-hood.jpg" alt="Under the hood: Floci CLI flanked by Docker and Go" width="49%" />
+  <img src="desktop/frontend/public/onboard-5-ai.jpg" alt="Upcoming Agentic AI workflows" width="49%" />
+</p>
 
-Use the Go and Node versions in .go-version and .nvmrc. The Wails v3 desktop module embeds Vite production assets, uses React, Cloudscape and AWS SDK for Go v2, and generates TypeScript bindings during setup. Use Xcode Command Line Tools on macOS, WebView2 on Windows or GTK4 and WebKitGTK 6 development headers on Linux.
+---
+
+## Provider Status
+
+| Provider | Status | Details |
+| --- | --- | --- |
+| **Amazon Web Services (AWS)** | **Active** | S3, EC2 (+ EBS/VPC/SG/KP/EIP/ENI/LT), Lambda, ECS — see [checklists/aws-services-checklist.md](checklists/aws-services-checklist.md) |
+| **Microsoft Azure** | Frozen (Pending) | Tracked in [checklists/azure-services-checklist.md](checklists/azure-services-checklist.md) |
+| **Google Cloud (GCP)** | Frozen (Pending) | Tracked in [checklists/gcp-services-checklist.md](checklists/gcp-services-checklist.md) |
+| **Oracle Cloud (OCI)** | Frozen (Pending) | Tracked in [checklists/oci-services-checklist.md](checklists/oci-services-checklist.md) |
+
+> Next AWS service on the roadmap: **Amazon EKS** (`eks`).
+
+---
+
+## Quick Start
+
+### macOS (Offline Local Build)
+
+Prerequisites: macOS 13+, Xcode Command Line Tools, Go (see `.go-version`), Node (see `.nvmrc`), `esbuild` in `.tools/bin` or `PATH`, and Docker Desktop or Colima (`vertex` profile).
 
 ```sh
+# Build and sign bin/Vertex onCloud.app
+./scripts/mac-local.sh build
+
+# Launch the app
+open "bin/Vertex onCloud.app"
+```
+
+### Cross-Platform Wails v3 Build
+
+```sh
+# macOS / Linux
 ./scripts/vertex.sh setup
 ./scripts/vertex.sh verify
 ./scripts/vertex.sh build
 ```
 
-Windows uses scripts/vertex.ps1 with the same tasks. The three-platform workflow is in .github/workflows/native.yml. The Wails build requires dependency downloads on a clean machine. Generated bindings and the desktop dependency lockfiles have not been verified in this offline checkout.
+On Windows, run `scripts/vertex.ps1` with the same tasks. See `.github/workflows/native.yml` for SDK prerequisites.
 
-The existing offline macOS host uses Cocoa/WebKit with the same React panel, local esbuild and Go coordinator. It signs the fixed ListBuckets request directly when the SDK is unavailable. With the root dependencies and esbuild already available, run the following from the project root.
+### AWS CLI Against Local Floci
+
+Use **Local connection → Copy AWS CLI command** inside the console, or run:
 
 ```sh
-go test ./...
+(unset AWS_PROFILE AWS_SESSION_TOKEN AWS_DEFAULT_PROFILE HTTP_PROXY HTTPS_PROXY http_proxy https_proxy
+ AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true \
+ AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test NO_PROXY=127.0.0.1 \
+ aws --endpoint-url http://127.0.0.1:4566 --region us-east-1 --no-cli-pager s3api list-buckets)
+```
+
+---
+
+## Testing & CI
+
+Automated checks run on every push and pull request via [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (Go vet, Linux/Windows cross-vet, race-enabled Go tests, TypeScript typecheck, Prettier lint, and Node unit tests) and [`.github/workflows/native.yml`](.github/workflows/native.yml).
+
+Run the same suite locally:
+
+```sh
+# Go checks
 go vet ./...
-go test -race ./...
+go vet ./macos
+GOOS=linux GOARCH=amd64 go vet ./internal/...
+GOOS=windows GOARCH=amd64 go vet ./internal/...
+go test -race -v ./...
+
+# Frontend checks
 npm run typecheck
 npm run lint
 npm test
-./scripts/mac-local.sh build
-open "bin/Vertex onCloud.app"
 ```
 
-For an isolated integration test with the image cached and AWS CLI v2 installed, use `go test -tags flocismoke -run TestPersistence -count=1 -v ./internal/setup` on macOS or build the separate test app with `./scripts/mac-smoke.sh`. The test creates its own installation, loopback port, volume, bucket and object, stops and starts its container, checks the same ID and bytes and removes only its own resources. Keep the test app open until cleanup finishes.
+Optional isolated Floci persistence smoke test (requires cached pinned image and AWS CLI v2):
 
-## Local verification record
+```sh
+go test -tags flocismoke -run TestPersistence -count=1 -v ./internal/setup
+```
 
-The original root Go tests and TypeScript check passed before the reset. This checkout had no Git metadata. A private archive of 113 files was extracted and verified byte-for-byte before source removal. To inspect it, extract into a **new empty folder** using `tar -xzf .recovery/before-floci.tar.gz -C /path/to/empty-folder`. Its SHA-256 is `d9b994db218218748eab69f3280ba96ff46dc49fba2079510b86da1a7d63bd98`. Dependencies, credentials and live databases are outside the archive.
+---
 
-On Apple Silicon the packaged offline host discovered Docker 29.2.0, pulled the pinned ARM64 image, reached Ready on port 4566 and reconnected after a desktop relaunch. Two isolated AWS CLI persistence tests passed, including cleanup. Splash source and image hashes matched the original. Root tests, race checks, vet, frontend checks and cross-compilation of the setup package for Windows and Linux passed.
+## Runtime Configuration & Recovery
 
-Permission failures, incompatible versions, malformed responses, redirects, disabled S3, port selection, cancellation, lock contention, disk limits and failed pulls have simulated coverage. Clean runtime installations, OS approval flows, an actual network-disabled relaunch, the full Wails/SDK build and non-Mac native windows remain unverified. No global Docker settings or shell profiles are edited by Vertex.
+Configuration lives under `dev.vertex.oncloud/floci` (`~/Library/Application Support` on macOS, `~/.config` on Linux, `%AppData%` on Windows). Managed container `vertex-floci-<ID>` mounts persistent volume `vertex-floci-<ID>-data` at `/app/data`.
+
+| Symptom | Recovery |
+| --- | --- |
+| Access denied or remote engine | Check `docker context show` and `docker version`. Select a local runtime you control; never make the socket world-writable. |
+| Engine stopped or missing | Start Docker Desktop or Colima (`vertex` profile) and retry. |
+| Port conflict after creation | Resolve the conflict on the saved loopback port before retrying. |
+| S3 or health check failed | Inspect **Local connection → Diagnostics** and container logs; Vertex never mutates external emulators. |
+
+---
+
+## Repository Structure
+
+```text
+assets/                  Animated README banner
+checklists/              Per-cloud Floci service checklists (AWS, Azure, GCP, OCI)
+desktop/frontend/src/    React UI (Onboarding, Provider chooser, Console, S3, EC2, Lambda, ECS)
+desktop/frontend/public/ Optimized static logo and onboarding illustrations
+internal/setup/          Go backend (Docker detection, SigV4 S3/EC2/Lambda/ECS, capacity guard)
+macos/                   Native macOS Cocoa/WKWebView host
+scripts/                 Build, icon, and smoke-test scripts
+tests/                   Node startup & splash regression tests
+.github/workflows/       CI (ci.yml) and native matrix (native.yml)
+```
+
+---
+
+## Author
+
+Built by **Yash P. Chokhat** at **Vertex Lab**.
+
+- GitHub: [github.com/yashchokhat/Vertex-onCloud](https://github.com/yashchokhat/Vertex-onCloud)
+- LinkedIn: [linkedin.com/in/yāsh](https://www.linkedin.com/in/y%C4%81sh/)

@@ -469,13 +469,15 @@ export function Console({
       </div>
       {overlay && (
         <aside className={"fly " + overlay} aria-label={overlay}>
-          <button
-            className="plain dismiss"
-            aria-label="Close panel"
-            onClick={close}
-          >
-            ×
-          </button>
+          {overlay !== "connection" && (
+            <button
+              className="plain dismiss"
+              aria-label="Close panel"
+              onClick={close}
+            >
+              ×
+            </button>
+          )}
           {overlay === "services" ? (
             <div className="catalog">
               <nav>
@@ -529,44 +531,107 @@ export function Console({
               <button onClick={leave}>Switch provider</button>
             </>
           ) : overlay === "connection" ? (
-            <>
-              <h2>Local connection</h2>
-              <p>
-                Floci {c.Version} ·{" "}
-                {status.External
-                  ? "External · persistence unknown"
-                  : "Managed · persistent volume"}
-              </p>
-              <code>{c.Endpoint}</code>{" "}
-              <button className="link" onClick={() => copy(c.Endpoint)}>
-                Copy
-              </button>
-              <p>
-                {lost
-                  ? "Disconnected"
-                  : "Verified " + new Date(checked).toLocaleTimeString()}{" "}
-                · {c.Services} services
-              </p>
-              <p>{status.Docker}</p>
-              <button onClick={() => void test()}>Test connection</button>{" "}
-              {aws && (
+            <div className="connCard">
+              <div className="connHead">
+                <div className="connTitleCol">
+                  <h2>Local connection</h2>
+                  <p className="connSub">
+                    Loopback emulator health and runtime details
+                  </p>
+                </div>
+                <div className="connHeadRight">
+                  <span
+                    className={"connPill " + (lost ? "offline" : "online")}
+                    role="status"
+                  >
+                    <span className="connDot" aria-hidden="true" />
+                    {lost ? "Disconnected" : "Connected"}
+                  </span>
+                  <button
+                    className="plain connClose"
+                    aria-label="Close panel"
+                    onClick={close}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+
+              <div className="connEndpoint">
+                <span className="connLabel">Endpoint</span>
+                <div className="connEndpointRow">
+                  <code>{c.Endpoint}</code>
+                  <button
+                    type="button"
+                    className="connCopyBtn"
+                    onClick={() => copy(c.Endpoint)}
+                    aria-label="Copy endpoint URL"
+                  >
+                    <Icon name="copy" /> Copy
+                  </button>
+                </div>
+              </div>
+
+              <dl className="connGrid">
+                <div>
+                  <dt>Emulator</dt>
+                  <dd>Floci {c.Version}</dd>
+                </div>
+                <div>
+                  <dt>Storage mode</dt>
+                  <dd>
+                    {status.External
+                      ? "External · persistence unknown"
+                      : "Managed · persistent volume"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Runtime</dt>
+                  <dd>{status.Docker || "Unavailable"}</dd>
+                </div>
+                <div>
+                  <dt>Services</dt>
+                  <dd>{c.Services} enabled</dd>
+                </div>
+                <div className="connSpan2">
+                  <dt>Last verified</dt>
+                  <dd>
+                    {lost
+                      ? "Connection lost — retry test below"
+                      : new Date(checked).toLocaleTimeString()}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="connActions">
                 <button
-                  onClick={async () =>
-                    copy(await call<string>("cli", { Region: region }))
-                  }
+                  type="button"
+                  className="primary"
+                  onClick={() => void test()}
                 >
-                  Copy AWS CLI command
+                  Test connection
                 </button>
-              )}
-              <details>
+                {aws && (
+                  <button
+                    type="button"
+                    onClick={async () =>
+                      copy(await call<string>("cli", { Region: region }))
+                    }
+                  >
+                    Copy AWS CLI command
+                  </button>
+                )}
+              </div>
+
+              <details className="connDiag">
                 <summary>Diagnostics</summary>
                 <pre>
-                  {[status.Storage, status.Link, ...(status.Log || [])].join(
-                    "\n",
-                  )}
+                  {[status.Storage, status.Link, ...(status.Log || [])]
+                    .filter(Boolean)
+                    .join("\n") || "No diagnostic messages recorded."}
                 </pre>
               </details>
-            </>
+            </div>
           ) : overlay === "context" ? (
             aws ? (
               <>
@@ -790,17 +855,37 @@ export function Console({
                       )}
                     </>
                   ) : w === widgets[2] ? (
-                    <>
-                      <p>
-                        {lost ? "Disconnected" : "Local"} · Floci {c.Version}
+                    <div className="localStatusBox">
+                      <div className="localStatusRow">
+                        <span
+                          className={
+                            "localStatusPill " + (lost ? "offline" : "online")
+                          }
+                        >
+                          <span className="connDot" aria-hidden="true" />
+                          {lost ? "Disconnected" : "Healthy"}
+                        </span>
+                        <span className="localStatusMeta">
+                          Floci {c.Version} · {c.Services} services
+                        </span>
+                      </div>
+                      <div className="localStatusEnd">
+                        <code>{c.Endpoint}</code>
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => menu("connection")}
+                        >
+                          Details →
+                        </button>
+                      </div>
+                      <p className="localStatusSub">
+                        {status.External
+                          ? "External instance"
+                          : "Managed · persistent volume"}{" "}
+                        · Verified {new Date(checked).toLocaleTimeString()}
                       </p>
-                      <button
-                        className="link"
-                        onClick={() => menu("connection")}
-                      >
-                        {c.Endpoint}
-                      </button>
-                    </>
+                    </div>
                   ) : (
                     <>{keys.slice(0, 4).map((k) => item(k))}</>
                   )}

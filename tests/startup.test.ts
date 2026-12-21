@@ -81,7 +81,7 @@ test("reduced motion disables animation and fade", () => {
     /prefers-reduced-motion:\s*reduce[^@]+animation:\s*none/,
   );
 });
-test("splash uses static vertex logo without loader.gif", async () => {
+test("splash uses original vertex logo and neon loading gif", async () => {
   const { createHash } = await import("node:crypto");
   const logoBytes = readFileSync("desktop/frontend/public/vertex.png");
   assert.equal(
@@ -89,9 +89,8 @@ test("splash uses static vertex logo without loader.gif", async () => {
     "6dce93c5f56f614b642fbae57f9494f045afbc9e6535b04d66067ccddab682b6",
   );
   const html = readFileSync("desktop/frontend/index.html", "utf8");
-  assert.ok(
-    !html.includes("loader.gif"),
-    "animated loader.gif should be removed",
-  );
+  assert.match(html, /src="\.\/vertex-loading\.gif"/);
   assert.match(html, /src="\.\/vertex\.png"/);
+  assert.match(html, /contextmenu/);
+  assert.match(html, /dragstart/);
 });

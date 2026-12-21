@@ -524,3 +524,18 @@ func TestEC2ZoneXMLUnmarshal(t *testing.T) {
 		t.Fatalf("unexpected zones parsed: %+v", zones)
 	}
 }
+
+func TestEnvDownloadInfo(t *testing.T) {
+	u, _, _ := dockerDownloadInfo("darwin", "arm64")
+	if !strings.Contains(u, "arm64/Docker.dmg") {
+		t.Fatalf("unexpected mac arm64 docker url: %s", u)
+	}
+	u, _, _ = dockerDownloadInfo("windows", "amd64")
+	if !strings.Contains(u, "Docker%20Desktop%20Installer.exe") {
+		t.Fatalf("unexpected windows docker url: %s", u)
+	}
+	u, _, _ = awsCLIDownloadInfo("linux", "amd64")
+	if !strings.Contains(u, "awscli-exe-linux-x86_64.zip") {
+		t.Fatalf("unexpected linux aws cli url: %s", u)
+	}
+}

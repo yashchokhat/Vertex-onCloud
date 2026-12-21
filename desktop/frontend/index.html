@@ -12,18 +12,19 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 #splash{
   position:fixed;inset:0;z-index:100;
   display:grid;place-items:center;text-align:center;
-  background:radial-gradient(520px 320px at 50% 42%,rgba(46,230,246,.07),transparent 70%),var(--bg);
+  background:#000;
   transition:opacity 180ms ease-out;
 }
 #splash.done{opacity:0;pointer-events:none}
 .stage{display:flex;flex-direction:column;align-items:center;padding:24px}
 .logo{
-  width:96px;height:96px;border-radius:24px;overflow:hidden;
+  width:128px;height:128px;border-radius:28px;overflow:hidden;
   background:#000;
-  border:1px solid rgba(255,255,255,.08);
-  box-shadow:0 16px 40px rgba(0,0,0,.55);
+  border:1px solid rgba(0,234,245,.22);
+  box-shadow:0 18px 48px rgba(0,0,0,.65),0 0 36px rgba(0,234,245,.12);
 }
-.logo img{display:block;width:100%;height:100%;object-fit:contain}
+.logo img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.logo .logoStatic{display:none}
 .identity{
   margin-top:20px;font-size:24px;line-height:1.2;
   letter-spacing:-0.8px;font-weight:500;color:#eaf4fb;
@@ -56,7 +57,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 #splash.failed .track::before{background:var(--err);opacity:1}
 #splash.failed #status{color:#ffb4b0}
 @keyframes travel{from{transform:translateX(-15%)}to{transform:translateX(165%)}}
-@media(prefers-reduced-motion:reduce){#splash{transition:none}#splash .track::before{animation:none;width:100%;opacity:.5}}
+@media(prefers-reduced-motion:reduce){#splash{transition:none}#splash .track::before{animation:none;width:100%;opacity:.5}.logo .logoAnim{display:none}.logo .logoStatic{display:block}}
 @media(forced-colors:active){#splash .logo,#splash button,#splash .track{border:1px solid CanvasText}}
 </style>
 </head>
@@ -64,7 +65,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 <div id="splash">
  <div class="stage">
   <div class="logo">
-   <img src="./vertex.png" alt="Vertex onCloud" width="96" height="96">
+   <img class="logoAnim" src="./vertex-loading.gif" alt="Vertex onCloud" width="128" height="128" draggable="false">
+   <img class="logoStatic" src="./vertex.png" alt="Vertex onCloud" width="128" height="128" draggable="false">
   </div>
   <div class="identity"><b>Vertex</b> onCloud</div>
   <div class="track" aria-hidden="true"></div>
@@ -106,6 +108,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
    else {window.close();byId('status').textContent='Use the window close button to quit.'}
  };
  window.entryTimer=setTimeout(()=>window.failStartup('The interface could not load. Please retry.'),10000);
+ document.addEventListener('contextmenu',e=>e.preventDefault(),true);
+ document.addEventListener('dragstart',e=>e.preventDefault(),true);
 })();
 </script>
 <script type="module" src="/src/main.tsx"></script>

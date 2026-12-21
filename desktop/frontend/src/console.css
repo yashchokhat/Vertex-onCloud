@@ -1636,6 +1636,31 @@
   }
 }
 
+/* Native desktop app feel: prevent browser image drag, web text-selection artifacts, and right-click feel */
+html,
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+img,
+svg,
+a,
+button {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+input,
+textarea,
+code,
+pre,
+[contenteditable="true"],
+.codeEditor {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* Pause continuous animations when window/tab is hidden to minimize CPU/GPU usage */
 body.vtx-hidden *,
 body.vtx-hidden *::before,
@@ -1723,19 +1748,11 @@ body.vtx-hidden *::after {
 }
 .awsBolts .boltA {
   position: absolute;
-  top: 10px;
-  right: 14px;
-  width: 34px;
-  height: 48px;
+  top: 14px;
+  right: 16px;
+  width: 36px;
+  height: 50px;
   animation: vtx-bolt-flash 3.2s ease-in-out infinite;
-}
-.awsBolts .boltB {
-  position: absolute;
-  bottom: 42px;
-  right: 52px;
-  width: 22px;
-  height: 32px;
-  animation: vtx-bolt-flash 3.2s ease-in-out 0.18s infinite;
 }
 .awsBolts .boltSweep {
   position: absolute;
@@ -1858,8 +1875,9 @@ body.vtx-hidden *::after {
   gap: 14px;
 }
 .directLaunchInner img {
-  border-radius: 14px;
-  border: 1px solid rgba(68, 234, 250, 0.25);
+  border-radius: 16px;
+  background: #000;
+  border: 1px solid rgba(0, 234, 245, 0.25);
 }
 .directBar {
   position: relative;
@@ -2059,6 +2077,634 @@ body.vtx-hidden *::after {
 .obCopy h1 span {
   color: #44eafa;
 }
+.obCopy h1.obTitleSingle {
+  white-space: nowrap;
+  font-size: clamp(24px, 3vw, 40px);
+  letter-spacing: -1.1px;
+}
+
+/* Slide 2 — Concentric half-circle arch of exact monochrome+cyan stack logos */
+@keyframes ob-arch-float {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate(-50%, -50%) translate3d(0, -4px, 0);
+  }
+}
+@keyframes ob-arch-sweep {
+  0% {
+    stroke-dashoffset: 680;
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: -680;
+    opacity: 0.2;
+  }
+}
+.obVisualWrap {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.obArchStage {
+  position: relative;
+  width: min(520px, 100%);
+  aspect-ratio: 520 / 330;
+}
+.obArchGlow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 78%;
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(
+    ellipse at 50% 78%,
+    rgba(68, 234, 250, 0.16) 0%,
+    rgba(68, 234, 250, 0.04) 55%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+.obArchLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.obArchPulse {
+  stroke-dasharray: 120 560;
+  animation: ob-arch-sweep 6.5s linear infinite;
+}
+.obArchNode {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(9, 20, 34, 0.96);
+  border: 1px solid rgba(68, 234, 250, 0.36);
+  color: #e8f4fc;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+  animation: ob-arch-float 4.4s ease-in-out infinite;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
+  z-index: 3;
+}
+.obArchNode.inner {
+  width: 40px;
+  height: 40px;
+  border-color: rgba(136, 167, 191, 0.38);
+}
+.obArchNode:hover {
+  border-color: #44eafa;
+  background: rgba(14, 34, 52, 0.98);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(68, 234, 250, 0.28);
+}
+.obArchCore {
+  position: absolute;
+  left: 50%;
+  top: 81.8%;
+  transform: translate(-50%, -50%);
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #07101b;
+  border: 2px solid rgba(68, 234, 250, 0.55);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.58),
+    0 0 38px rgba(68, 234, 250, 0.16);
+  z-index: 2;
+}
+.obArchCore img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+.obCoreRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: inset 0 0 18px rgba(68, 234, 250, 0.18);
+}
+@media (max-width: 960px) {
+  .obCopy h1.obTitleSingle {
+    white-space: normal;
+  }
+  .obArchStage {
+    width: min(410px, 100%);
+  }
+  .obArchNode {
+    width: 36px;
+    height: 36px;
+  }
+  .obArchNode.inner {
+    width: 33px;
+    height: 33px;
+  }
+  .obArchCore {
+    width: 146px;
+    height: 146px;
+  }
+}
+.cloud .fly.connection {
+  width: min(456px, calc(100vw - 24px));
+  right: 12px;
+  padding: 20px 22px;
+}
+.cloud .fly.connection h2 {
+  margin: 0;
+}
+/* Local connection popover / status card */
+.connCard {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+.connHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.connTitleCol {
+  min-width: 0;
+}
+.connHeadRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.connClose {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--sub);
+}
+.connClose:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
+.connHead h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.connSub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.connPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.connPill.online {
+  background: rgba(29, 129, 2, 0.14);
+  color: #1d8102;
+  border: 1px solid rgba(29, 129, 2, 0.34);
+}
+.cloud.night .connPill.online {
+  background: rgba(68, 234, 250, 0.12);
+  color: #44eafa;
+  border-color: rgba(68, 234, 250, 0.36);
+}
+.connPill.offline {
+  background: rgba(209, 50, 18, 0.14);
+  color: #d13212;
+  border: 1px solid rgba(209, 50, 18, 0.36);
+}
+.connDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.connEndpoint {
+  display: grid;
+  gap: 6px;
+}
+.connLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--sub);
+}
+.connEndpointRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+}
+.connEndpointRow code {
+  font:
+    600 12.5px/1.3 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.connCopyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  min-height: 28px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--link);
+  flex-shrink: 0;
+}
+.connGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+}
+.connGrid > div {
+  min-width: 0;
+}
+.connGrid .connSpan2 {
+  grid-column: 1 / -1;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.connGrid dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--sub);
+  margin-bottom: 2px;
+}
+.connGrid dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.connActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.connActions button {
+  flex: 1;
+  min-width: 150px;
+  min-height: 36px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.connDiag {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--canvas);
+  padding: 8px 10px;
+}
+.connDiag summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.connDiag pre {
+  margin: 8px 0 2px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #0b1421;
+  color: #dcebf7;
+  font:
+    11.5px/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  max-height: 160px;
+}
+@media (max-width: 520px) {
+  .connGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Home Local Status widget polish */
+.localStatusBox {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+.localStatusRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.localStatusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.localStatusPill.online {
+  background: rgba(29, 129, 2, 0.14);
+  color: #1d8102;
+}
+.cloud.night .localStatusPill.online {
+  background: rgba(68, 234, 250, 0.14);
+  color: #44eafa;
+}
+.localStatusPill.offline {
+  background: rgba(209, 50, 18, 0.14);
+  color: #d13212;
+}
+.localStatusMeta {
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.localStatusEnd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--canvas);
+}
+.localStatusEnd code {
+  font:
+    600 12.5px/1.3 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--ink);
+}
+.localStatusSub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+/* Provider footer button spacing */
+.chooseFoot {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Post-onboarding Environment Check page (responsive, theme navy + cyan) */
+.envPage {
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 32px);
+  background: #060c15;
+  color: #edf5fd;
+  font:
+    14.5px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+.envShell {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 100%);
+  display: grid;
+  gap: 20px;
+  padding: clamp(20px, 3.5vw, 32px);
+  border-radius: 20px;
+  border: 1px solid rgba(68, 234, 250, 0.22);
+  background: linear-gradient(
+    155deg,
+    rgba(11, 22, 37, 0.96),
+    rgba(6, 13, 24, 0.98)
+  );
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+.envTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(136, 167, 191, 0.14);
+}
+.envOsPill {
+  font:
+    600 12px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: #44eafa;
+  background: rgba(68, 234, 250, 0.08);
+  border: 1px solid rgba(68, 234, 250, 0.28);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+.envHead h1 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 3.4vw, 34px);
+  letter-spacing: -0.9px;
+  line-height: 1.15;
+}
+.envHead h1 span {
+  color: #44eafa;
+}
+.envHead p {
+  margin: 0;
+  color: #a9bfd3;
+  font-size: 14px;
+}
+.envAlert {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 143, 138, 0.45);
+  background: rgba(255, 143, 138, 0.1);
+  color: #ffb8b4;
+  font-size: 13px;
+}
+.envList {
+  display: grid;
+  gap: 12px;
+}
+.envItem {
+  display: grid;
+  gap: 8px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(136, 167, 191, 0.22);
+  background: rgba(13, 25, 41, 0.78);
+}
+.envItem.ok {
+  border-color: rgba(68, 234, 250, 0.34);
+}
+.envItem.missing {
+  border-color: rgba(240, 180, 41, 0.48);
+}
+.envItemTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.envTitleWrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.envDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.envDot.ok {
+  background: #44eafa;
+}
+.envDot.warn {
+  background: #f0b429;
+}
+.envTag {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #9cb6cc;
+  border: 1px solid rgba(136, 167, 191, 0.3);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.envStatus {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.envStatus.ok {
+  color: #44eafa;
+}
+.envStatus.warn {
+  color: #f0b429;
+}
+.envDetail {
+  margin: 0;
+  font-size: 13px;
+  color: #9cb6cc;
+}
+.envActions {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.envDlBtn {
+  width: fit-content;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.envCmdBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #060e19;
+  border: 1px solid rgba(136, 167, 191, 0.22);
+}
+.envCmdBox code {
+  font:
+    500 12px/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: #d9eaf8;
+  overflow-wrap: anywhere;
+}
+.envCopyBtn {
+  padding: 6px 12px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.envFoot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(136, 167, 191, 0.14);
+}
+.envBtnLoad {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .envFoot button {
+    flex: 1;
+  }
+  .envCmdBox {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .obArchPulse,
+  .obArchNode {
+    animation: none !important;
+  }
+}
 .obLead {
   color: #b3c8db;
   font-size: clamp(15px, 1.25vw, 17.5px);
@@ -2154,6 +2800,7 @@ body.vtx-hidden *::after {
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition:
     border-color 180ms ease,
@@ -2192,8 +2839,10 @@ body.vtx-hidden *::after {
 }
 .obEngineCard strong,
 .obPlatformTile strong {
-  font-size: 15px;
+  display: block;
+  font-size: 14.5px;
   color: #edf5fd;
+  white-space: nowrap;
 }
 .obEngineCard.core strong {
   color: #44eafa;
@@ -2336,7 +2985,6 @@ body.vtx-hidden *::after {
 }
 @media (prefers-reduced-motion: reduce) {
   .awsBolts .boltA,
-  .awsBolts .boltB,
   .awsBolts .boltSweep,
   .directBar::after,
   .obStage[data-dir="next"],

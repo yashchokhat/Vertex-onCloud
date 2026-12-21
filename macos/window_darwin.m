@@ -25,6 +25,12 @@ static NSArray *dropped;
  dropped=[[urls valueForKey:@"path"] copy];
  dispatchResult("window.dispatchEvent(new Event('vertex-drop'))");return YES;
 }
+- (void)willOpenMenu:(NSMenu *)menu withEvent:(NSEvent *)event {
+ [menu removeAllItems];
+}
+- (NSMenu *)menuForEvent:(NSEvent *)event {
+ return nil;
+}
 @end
 char *choosePaths(char* kind,char* suggested) {
  __block char *json=NULL;
@@ -45,13 +51,37 @@ char *choosePaths(char* kind,char* suggested) {
  });
  return json;
 }
-@interface VertexHost : NSObject<NSApplicationDelegate,WKScriptMessageHandler,NSWindowDelegate,WKNavigationDelegate>
+@interface VertexHost : NSObject<NSApplicationDelegate,WKScriptMessageHandler,NSWindowDelegate,WKNavigationDelegate,WKUIDelegate>
 @end
 
 @implementation VertexHost
+- (BOOL)openExternalIfAllowed:(NSURL *)url {
+    if (!url) return NO;
+    NSString *scheme = url.scheme.lowercaseString;
+    if ([scheme isEqualToString:@"https"] && url.host.length > 0) {
+        [NSWorkspace.sharedWorkspace openURL:url];
+        return YES;
+    }
+    return NO;
+}
 - (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)action decisionHandler:(void (^)(WKNavigationActionPolicy))decide {
     NSURL *page=[NSBundle.mainBundle URLForResource:@"index" withExtension:@"html"];
-    decide([action.request.URL isEqual:page] ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
+    NSURL *target = action.request.URL;
+    if ([target isEqual:page]) {
+        decide(WKNavigationActionPolicyAllow);
+        return;
+    }
+    if (action.navigationType == WKNavigationTypeLinkActivated && [self openExternalIfAllowed:target]) {
+        decide(WKNavigationActionPolicyCancel);
+        return;
+    }
+    decide(WKNavigationActionPolicyCancel);
+}
+- (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration forNavigationAction:(WKNavigationAction *)navigationAction windowFeatures:(WKWindowFeatures *)windowFeatures {
+    if (!navigationAction.targetFrame) {
+        [self openExternalIfAllowed:navigationAction.request.URL];
+    }
+    return nil;
 }
 - (void)userContentController:(WKUserContentController *)controller didReceiveScriptMessage:(WKScriptMessage *)message {
     if (!message.frameInfo.mainFrame || ![message.body isKindOfClass:NSString.class]) return;
@@ -95,7 +125,7 @@ char *choosePaths(char* kind,char* suggested) {
     [config.userContentController addScriptMessageHandler:self name:@"vertex"];
     view=[[FileView alloc] initWithFrame:bounds configuration:config];
     if (@available(macOS 12.0, *)) view.underPageBackgroundColor=window.backgroundColor;
-    view.navigationDelegate=self;[view registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
+    view.navigationDelegate=self;view.UIDelegate=self;[view registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
     window.contentView=view;
     NSURL *page=[NSBundle.mainBundle URLForResource:@"index" withExtension:@"html"];
     [view loadFileURL:page allowingReadAccessToURL:page.URLByDeletingLastPathComponent];
