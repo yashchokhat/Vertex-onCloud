@@ -1,0 +1,58 @@
+name: Desktop checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .go-version
+          cache-dependency-path: |
+            desktop/go.mod
+            desktop/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/frontend/package-lock.json
+      - name: Install Linux development headers
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev libsqlite3-dev
+      - name: Check native SDK
+        if: runner.os == 'macOS'
+        run: xcrun --sdk macosx --show-sdk-version
+      - name: Check WebView2 Runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $engine = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe" -ErrorAction SilentlyContinue
+          if (-not $engine) { throw "Microsoft Edge WebView2 Runtime is required" }
+      - name: Build on macOS or Linux
+        if: runner.os != 'Windows'
+        run: |
+          ./scripts/vertex.sh setup
+          ./scripts/vertex.sh verify
+          ./scripts/vertex.sh build
+      - name: Build on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/vertex.ps1 setup
+          ./scripts/vertex.ps1 verify
+          ./scripts/vertex.ps1 build
+      - run: go test -race ./...

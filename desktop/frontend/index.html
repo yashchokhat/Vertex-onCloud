@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Vertex onCloud</title>
+<style>
+:root{color-scheme:dark;--bg:#060c15;--accent:#2ee6f6;--text:#f1f7fc;--muted:#8fa5bb;--err:#ff8f8a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+#splash{
+  position:fixed;inset:0;z-index:100;
+  display:grid;place-items:center;text-align:center;
+  background:radial-gradient(520px 320px at 50% 42%,rgba(46,230,246,.07),transparent 70%),var(--bg);
+  transition:opacity 180ms ease-out;
+}
+#splash.done{opacity:0;pointer-events:none}
+.stage{display:flex;flex-direction:column;align-items:center;padding:24px}
+.logo{
+  width:96px;height:96px;border-radius:24px;overflow:hidden;
+  background:#000;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+}
+.logo img{display:block;width:100%;height:100%;object-fit:contain}
+.identity{
+  margin-top:20px;font-size:24px;line-height:1.2;
+  letter-spacing:-0.8px;font-weight:500;color:#eaf4fb;
+}
+.identity b{font-weight:700;color:#fff}
+#splash .track{
+  position:relative;width:184px;height:2px;border-radius:999px;
+  margin:22px auto 12px;background:rgba(148,184,218,.18);overflow:hidden;
+}
+#splash .track::before{
+  display:block;content:"";height:100%;width:40%;border-radius:999px;
+  background:var(--accent);
+  animation:travel 1.25s ease-in-out infinite alternate;
+}
+#status{
+  font-size:12.5px;line-height:18px;color:var(--muted);
+  max-width:340px;margin:0 auto;min-height:18px;
+}
+.btn-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px}
+#splash button{
+  font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--accent);border:1px solid transparent;color:#04151e;
+  padding:9px 20px;border-radius:8px;cursor:pointer;
+}
+#splash #quit{
+  background:transparent;border-color:rgba(148,184,218,.3);color:#d8e5f2;
+}
+#splash button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#splash.stopped .track::before{animation:none;width:100%;opacity:.45}
+#splash.failed .track::before{background:var(--err);opacity:1}
+#splash.failed #status{color:#ffb4b0}
+@keyframes travel{from{transform:translateX(-15%)}to{transform:translateX(165%)}}
+@media(prefers-reduced-motion:reduce){#splash{transition:none}#splash .track::before{animation:none;width:100%;opacity:.5}}
+@media(forced-colors:active){#splash .logo,#splash button,#splash .track{border:1px solid CanvasText}}
+</style>
+</head>
+<body>
+<div id="splash">
+ <div class="stage">
+  <div class="logo">
+   <img src="./vertex.png" alt="Vertex onCloud" width="96" height="96">
+  </div>
+  <div class="identity"><b>Vertex</b> onCloud</div>
+  <div class="track" aria-hidden="true"></div>
+  <div id="status" role="status" aria-live="polite">Starting…</div>
+  <div class="btn-row">
+   <button id="continue" hidden>Continue</button>
+   <button id="retry" hidden>Retry</button>
+   <button id="quit" hidden>Quit</button>
+  </div>
+ </div>
+</div>
+<div id="root" inert></div>
+<script>
+(() => {
+ const byId=id=>document.getElementById(id);
+ const splash=byId('splash');
+ window.firstPaint=new Promise(resolve=>{
+  const paint=()=>{
+   if(document.hidden)return;
+   document.removeEventListener('visibilitychange',paint);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(performance.now())));
+  };
+  document.addEventListener('visibilitychange',paint);
+  paint();
+ });
+ window.failStartup=message=>{
+  if(!splash.isConnected)return;
+  clearTimeout(window.entryTimer);
+  splash.classList.add('failed','stopped');
+  byId('status').textContent=message;
+  byId('continue').hidden=true;
+  byId('retry').hidden=byId('quit').hidden=false;
+  byId('retry').focus();
+ };
+ byId('retry').onclick=()=>location.reload();
+ byId('quit').onclick=()=>{
+   if(window.webkit?.messageHandlers?.vertex)window.webkit.messageHandlers.vertex.postMessage('quit');
+   else if(window._wails) import('/wails/runtime.js').then(m=>m.Application.Quit()).catch(()=>window.close());
+   else {window.close();byId('status').textContent='Use the window close button to quit.'}
+ };
+ window.entryTimer=setTimeout(()=>window.failStartup('The interface could not load. Please retry.'),10000);
+})();
+</script>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "vertex-desktop",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "build:dev": "vite build --mode development",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@cloudscape-design/components": "3",
+    "@cloudscape-design/global-styles": "1",
+    "@wailsio/runtime": "3.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.1.1",
+    "vite": "7.3.1",
+    "typescript": "5.9.3",
+    "eslint": "9.27.0",
+    "@typescript-eslint/parser": "8.32.1",
+    "@typescript-eslint/eslint-plugin": "8.32.1"
+  }
+}
