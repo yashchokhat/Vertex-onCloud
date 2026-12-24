@@ -1,8 +1,6 @@
 import { Events, Window } from "@wailsio/runtime";
 import { Bootstrap } from "../bindings/vertex.local/oncloud/desktop";
 import { launch, type Send } from "./launch";
-import Button from "@cloudscape-design/components/button";
-import "@cloudscape-design/global-styles/index.css";
 declare const PREVIEW: boolean;
 const send: Send = async (q) => {
   const reply = await Bootstrap.Dispatch(
@@ -22,7 +20,5 @@ Events.On("vertex:closing", async () => {
 });
 window.addEventListener("vertex-stopped", () => void Window.Close());
 void launch(send, PREVIEW, ({ run, children }) => (
-  <Button variant="primary" onClick={run}>
-    {children}
-  </Button>
+  <button onClick={run}>{children}</button>
 ));

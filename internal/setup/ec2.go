@@ -1199,7 +1199,7 @@ func (d *Desktop) ec2Handle(s *session, st state, a ec2API, q Request) (any, err
 		if mode.Mode == "docker" {
 			return map[string]any{
 				"mode":    "docker",
-				"command": fmt.Sprintf("docker exec -it $(docker ps -q --filter label=ec2.instance-id=%s | head -n1) /bin/sh", id),
+				"command": guestLookupCommand(runtime.GOOS, id),
 				"cli":     ec2CLI(a.base, a.region, "describe", []string{id}),
 				"note":    "Opens an interactive shell in the local isolated container backing this EC2 instance.",
 			}, nil
@@ -1216,11 +1216,25 @@ func (d *Desktop) ec2Handle(s *session, st state, a ec2API, q Request) (any, err
 		}
 		id := q.IDs[0]
 		var shellCmd string
+		var terminalArgs []string
 		if mode.Mode == "docker" {
-			shellCmd = fmt.Sprintf(
-				"cid=$(docker ps -q --filter label=ec2.instance-id=%s | head -n1); if [ -n \"$cid\" ]; then docker exec -it \"$cid\" /bin/sh; else echo 'No local container found for %s'; fi",
-				id, id,
-			)
+			shellCmd = guestLookupCommand(runtime.GOOS, id)
+			if runtime.GOOS != "darwin" {
+				host, err := socket(st.Profile)
+				if err != nil {
+					return nil, err
+				}
+				endpoint := dockerEndpoint(host)
+				out, err := exec.CommandContext(a.ctx, "docker", "--host", endpoint, "ps", "-q", "--filter", "label=ec2.instance-id="+id).Output()
+				if err != nil {
+					return nil, fmt.Errorf("query local Docker containers: %w", err)
+				}
+				ids := strings.Fields(string(out))
+				if len(ids) != 1 {
+					return nil, errors.New("Expected exactly one running local container for this instance.")
+				}
+				terminalArgs = []string{"--host", endpoint, "exec", "-it", ids[0], "/bin/sh"}
+			}
 		} else {
 			insts, err := a.describeInstances([]string{id})
 			if err != nil || len(insts) == 0 {
@@ -1278,6 +1292,7 @@ func (d *Desktop) ec2Handle(s *session, st state, a ec2API, q Request) (any, err
 			if err != nil {
 				return nil, err
 			}
+			terminalArgs = []string{"--host", dockerEndpoint(host), "exec", "-it", "-w", "/root", cname, "/bin/sh", "-c", "if [ -x /bin/bash ]; then exec /bin/bash -l; else exec /bin/sh; fi"}
 			banner := fmt.Sprintf("Connected to EC2 %s (%s · %s · %s)", id, inst.Name, inst.InstanceType, a.region)
 			sub := fmt.Sprintf("OS image: %s · Container: %s — type exit to disconnect.", usedImg, cname)
 			shellCmd = fmt.Sprintf(
@@ -1297,7 +1312,13 @@ end tell`, escaped)
 			}
 			return map[string]any{"opened": true, "command": shellCmd}, nil
 		}
-		return map[string]any{"opened": false, "command": shellCmd, "note": "Copy and run this command in your terminal."}, nil
+		if err := startDockerConsole(terminalArgs); err != nil {
+			if mode.Mode != "docker" {
+				shellCmd = "docker exec -it " + guestContainerName(id) + " /bin/sh"
+			}
+			return map[string]any{"opened": false, "command": shellCmd, "note": "Could not open a terminal. Shell command copied."}, nil
+		}
+		return map[string]any{"opened": true}, nil
 	case "ec2:cli":
 		return ec2CLI(a.base, a.region, q.Arg, q.IDs), nil
 	case "ec2:dashboard":

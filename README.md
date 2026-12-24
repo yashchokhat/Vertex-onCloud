@@ -176,7 +176,9 @@ open "bin/Vertex onCloud.app"
 ./scripts/vertex.sh build
 ```
 
-On Windows, run `scripts/vertex.ps1` with the same tasks. See [`.github/workflows/native.yml`](.github/workflows/native.yml) for GTK4/WebKitGTK and WebView2 SDK requirements.
+On Windows, run `scripts/vertex.ps1` with the same tasks. Use Docker Desktop in Linux container mode with the Docker CLI on PATH. EC2 and Lambda open the Docker CLI in a separate console.
+
+On Linux, install the Docker CLI and a terminal such as GNOME Terminal, Konsole or xterm for interactive shells. The app supports local Unix sockets including rootless Docker. See [`.github/workflows/native.yml`](.github/workflows/native.yml) for GTK4/WebKitGTK and WebView2 SDK requirements.
 
 ---
 

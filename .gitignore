@@ -22,3 +22,13 @@ identity
 *.sock
 .vertex-local/
 .recovery/
+
+# Local project prompts and video exports
+/Prompts/
+/prompt/
+/prompts/
+/vid export/
+*.mp4
+*.mov
+*.webm
+*.m4v

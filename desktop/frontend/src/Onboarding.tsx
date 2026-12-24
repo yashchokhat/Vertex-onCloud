@@ -1,17 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { OnboardingArt } from "./OnboardingArt";
 import { CreatorOrbit } from "./CreatorOrbit";
 
 export const ONBOARD_STORAGE_KEY = "vertex.onboarding.v1";
 
 type Slide = {
-  id: string;
+  id: "intro" | "creator" | "engine" | "platforms" | "ai";
   title: string;
   accent: string;
   singleLineTitle?: boolean;
   lead: string;
   image: string;
   imageAlt: string;
-  visual?: ReactNode;
   details: ReactNode;
 };
 
@@ -112,8 +112,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       accent: "onCloud",
       lead: "A high-fidelity desktop cloud console for practicing real AWS infrastructure on your own computer — fast, isolated, and completely free of cloud bills.",
       image: "./onboard-1-intro.jpg",
-      imageAlt:
-        "Minimalist Wojak-style engineer at a desk with a glowing cyan wireframe cloud cube",
+      imageAlt: "Wojak engineer at a laptop monitoring a glowing cloud network",
       details: (
         <>
           <ul className="obPoints">
@@ -158,7 +157,6 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       image: "./onboard-2-builder.jpg",
       imageAlt:
         "Minimalist monochrome Wojak-style engineer framed by a half-circle of cloud and engineering logos",
-      visual: <CreatorOrbit />,
       details: (
         <>
           <ul className="obPoints">
@@ -379,7 +377,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       <section className="obShell">
         <header className="obTop">
           <div className="obBrand">
-            <img src="./vertex.png" alt="" width="32" height="32" />
+            <img src="./vertex-app.png" alt="" width="32" height="32" />
             <strong>
               Vertex <span>onCloud</span>
             </strong>
@@ -405,18 +403,16 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             <div className="obDetails">{slide.details}</div>
           </div>
 
-          {slide.visual ? (
-            <div className="obVisualWrap">{slide.visual}</div>
+          {slide.id === "creator" ? (
+            <div className="obVisualWrap">
+              <CreatorOrbit />
+            </div>
           ) : (
-            <figure className="obMedia">
-              <img
-                src={slide.image}
-                alt={slide.imageAlt}
-                decoding="async"
-                fetchPriority={index === 0 ? "high" : "auto"}
-              />
-              <span className="obMediaFrame" aria-hidden="true" />
-            </figure>
+            <OnboardingArt
+              scene={slide.id}
+              src={slide.image}
+              alt={slide.imageAlt}
+            />
           )}
         </article>
 

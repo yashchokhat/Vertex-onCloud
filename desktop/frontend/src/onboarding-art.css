@@ -1,0 +1,261 @@
+.obCamera,
+.obIllustration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.obIllustration {
+  pointer-events: none;
+}
+.obLights,
+.obBoot,
+.obEdge,
+.obTyping,
+.obNodeGlow,
+.obIgnition,
+.obSignal {
+  opacity: 0;
+}
+.obSignal {
+  stroke: #e8ffff;
+  stroke-width: 1.9;
+  stroke-dasharray: 9 91;
+  filter: drop-shadow(0 0 3px #22eeff);
+}
+.obCamera {
+  transform-origin: 65% 50%;
+}
+[data-scene="intro"] {
+  background: #08121b;
+}
+/* Center the desk and engineer together, preserving the overlay coordinates. */
+[data-scene="intro"] .obCamera {
+  transform: translate(-15%, -3%);
+  mask-image: linear-gradient(to left, transparent, black 5%);
+}
+.obEngineerBlink {
+  opacity: 0;
+}
+@keyframes ob-engineer-blink {
+  0%,
+  67%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  68%,
+  69% {
+    opacity: 1;
+  }
+}
+[data-scene="engine"] .obCamera {
+  transform-origin: 56% 60%;
+}
+[data-scene="platforms"] .obCamera {
+  transform-origin: 50% 65%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .obEngineerBlink {
+    animation: ob-engineer-blink 5.4s infinite;
+  }
+  .obStage {
+    --ob-turn: -13deg;
+  }
+  .obStage[data-dir="prev"] {
+    --ob-turn: 13deg;
+  }
+  .obMedia,
+  .obVisualWrap {
+    animation: ob-arrive 0.72s cubic-bezier(0.18, 0.84, 0.22, 1);
+  }
+  .obMedia:not([data-scene="intro"]) .obCamera {
+    animation:
+      ob-dolly 1.25s cubic-bezier(0.15, 0.78, 0.23, 1),
+      ob-drift 7s 1.25s ease-in-out infinite alternate;
+  }
+  .obSignal {
+    animation: ob-stream 2.4s linear infinite;
+  }
+  .obLights {
+    animation: ob-headlights 5s infinite;
+  }
+  .obIgnition {
+    animation: ob-power 5s infinite;
+  }
+  .obBoot {
+    animation: ob-boot 0.75s both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .obEdge {
+    stroke-dasharray: 100;
+    animation: ob-trace 1.5s both;
+  }
+  .obCursor {
+    animation: ob-caret 1s steps(2, end) infinite;
+  }
+  .obNodeGlow {
+    animation: ob-ping 2.5s infinite;
+  }
+  .obTyping {
+    stroke-dasharray: 1;
+    animation: ob-type 3s infinite;
+  }
+  .obArchStage .obArchNode {
+    animation:
+      ob-arch-float 4.4s ease-in-out infinite,
+      ob-deploy 0.44s cubic-bezier(0.16, 0.84, 0.26, 1.2) backwards;
+  }
+  .obArchCore img {
+    animation: ob-portrait 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .obCoreRing {
+    animation: ob-ring 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes ob-arrive {
+  from {
+    opacity: 0;
+    transform: perspective(960px) rotateY(var(--ob-turn)) scale(0.91);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(960px) rotateY(0) scale(1);
+  }
+}
+@keyframes ob-dolly {
+  from {
+    transform: scale(1.28);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes ob-drift {
+  to {
+    transform: scale(1.035);
+  }
+}
+@keyframes ob-stream {
+  0% {
+    stroke-dashoffset: 9;
+    opacity: 0;
+  }
+  12%,
+  78% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    stroke-dashoffset: -91;
+    opacity: 0;
+  }
+}
+@keyframes ob-headlights {
+  0%,
+  24%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  29% {
+    opacity: 1;
+  }
+  40%,
+  76% {
+    opacity: 0.42;
+  }
+}
+@keyframes ob-power {
+  0%,
+  10%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  23% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 0.34;
+  }
+  43% {
+    opacity: 0.7;
+  }
+}
+@keyframes ob-boot {
+  0%,
+  40% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0.01);
+  }
+}
+@keyframes ob-trace {
+  from {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ob-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes ob-ping {
+  0%,
+  55%,
+  100% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.85;
+  }
+}
+@keyframes ob-type {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  14%,
+  48% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  68%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ob-deploy {
+  from {
+    transform: translate(-50%, 20%) scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes ob-portrait {
+  from {
+    transform: scale(1.45) translateY(10%);
+  }
+}
+@keyframes ob-ring {
+  to {
+    box-shadow: inset 0 0 28px #44eafa66;
+  }
+}

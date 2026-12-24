@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 315" fill="none" stroke-linejoin="round">
+  <style>
+    .packet {stroke:#94faff;stroke-width:1.65;stroke-dasharray:16 284;stroke-linecap:round}
+    .return {stroke-dashoffset:140}
+    @media (prefers-reduced-motion:no-preference) {
+      .blade {animation:seat 1.1s cubic-bezier(.2,.75,.28,1) backwards}
+      .middle {animation-delay:.16s}
+      .top {animation-delay:.32s}
+      .packet {animation:flow 4.6s linear infinite}
+      .return {animation-direction:reverse;animation-delay:-2.3s}
+      .lights {animation:activity 3.2s ease-in-out infinite alternate}
+      .mark {animation:power 4s ease-in-out infinite alternate}
+    }
+    @keyframes seat {from {transform:translateY(-28px);opacity:0} to {transform:translateY(0);opacity:1}}
+    @keyframes flow {from {stroke-dashoffset:300} to {stroke-dashoffset:0}}
+    @keyframes activity {0%,40% {opacity:.36} 65%,100% {opacity:1}}
+    @keyframes power {from {opacity:.42} to {opacity:.95}}
+  </style>
+  <defs>
+    <radialGradient id="sky" r=".7">
+      <stop stop-color="#124259"/><stop offset=".55" stop-color="#0a1d2d"/><stop offset="1" stop-color="#060e19"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#27ecff" stop-opacity=".54"/><stop offset="1" stop-color="#06d3ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lid" x2=".8" y2="1">
+      <stop stop-color="#437087"/><stop offset=".48" stop-color="#203e57"/><stop offset="1" stop-color="#102439"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#2b788b"/><stop offset=".47" stop-color="#9bfaff"/><stop offset="1" stop-color="#276988"/>
+    </linearGradient>
+    <linearGradient id="front">
+      <stop stop-color="#163146"/><stop offset=".48" stop-color="#223e54"/><stop offset=".5" stop-color="#0a1929"/><stop offset="1" stop-color="#08111f"/>
+    </linearGradient>
+    <pattern id="grid" width="72" height="36" patternUnits="userSpaceOnUse" x="28" y="4">
+      <path d="M0 18 36 0 72 18 36 36Z" stroke="#85c8df" stroke-opacity=".13" stroke-width=".65"/>
+      <circle cx="36" r="1" fill="#5ec5e7" opacity=".29"/>
+    </pattern>
+    <filter id="bloom" x="-50%" y="-100%" width="200%" height="300%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <path id="route" d="M-18 76L67 118H102L176 155H274M-8 181L70 142H112L202 187H276M16 314L135 254V230L218 188M136 324L193 295V261L256 230M58 -3L163 50V79L233 114"/>
+    <g id="links">
+      <use xlink:href="#route" stroke="#3484a4" opacity=".78"/>
+      <use xlink:href="#route" class="packet"/>
+      <path d="M-15 236L62 197H113L178 165M175 -16L244 18V95" stroke="#316479"/>
+      <path d="M-15 236L62 197H113L178 165M175 -16L244 18V95" class="packet return"/>
+      <g stroke="#6bdae7" fill="#0a2538">
+        <circle cx="102" cy="118" r="3"/><circle cx="62" cy="197" r="3"/>
+        <circle cx="135" cy="254" r="3"/><circle cx="163" cy="50" r="3"/>
+      </g>
+      <g class="lights" fill="#a9ffff">
+        <circle cx="112" cy="142" r="2"/><circle cx="193" cy="261" r="2"/>
+        <circle cx="163" cy="79" r="2"/>
+      </g>
+    </g>
+    <path id="plate" d="M-105 -5L-10 -53Q0 -58 10 -53L105 -5Q115 0 105 5L10 53Q0 58 -10 53L-105 5Q-115 0 -105 -5Z"/>
+    <path id="seam" d="M-106 4L-10 53Q0 58 10 53L106 4"/>
+    <g id="unit">
+      <path d="M-110 0V21Q-110 24 -105 27L-10 75Q0 80 10 75L105 27Q110 24 110 21V0Z" fill="url(#front)" stroke="#3a627e"/>
+      <use xlink:href="#seam" y="23" stroke="#00eaff" stroke-width="4" filter="url(#bloom)"/>
+      <use xlink:href="#seam" y="22" stroke="url(#rim)" stroke-width="1.3"/>
+      <g transform="matrix(1 .5 0 1 -99 15)">
+        <rect width="61" height="10" rx="2" fill="#07111e" stroke="#38607a"/>
+        <path d="M5 5H55" stroke="#28465d" stroke-width="3" stroke-dasharray="2 2"/>
+        <path class="lights" d="M70 5h14" stroke="#56f3ff" stroke-width="3" stroke-dasharray="3 2"/>
+      </g>
+      <g transform="matrix(1 -.5 0 1 17 53)" stroke-width="2.5">
+        <path d="M0 6H48" stroke="#335468" stroke-dasharray="2 2"/>
+        <path d="M64 6H78" stroke="#64ebff"/>
+      </g>
+      <use xlink:href="#plate" fill="url(#lid)" stroke="url(#rim)" stroke-width="1.2"/>
+      <use xlink:href="#plate" transform="scale(.91)" stroke="#a0edf9" stroke-opacity=".24"/>
+    </g>
+    <g id="vertex" stroke-linecap="round">
+      <path d="M-19 16H-29A16 16 0 0 1 -30 -16A26 26 0 0 1 15 -23M30 -13A15 15 0 0 1 29 16H10" stroke="#83f6ff" stroke-width="4.5"/>
+      <path d="M-25 -10H-13L-3 9 23 -31H36L-1 27H-7Z" fill="#ceffff"/>
+    </g>
+  </defs>
+  <rect width="560" height="315" fill="url(#sky)"/>
+  <rect width="560" height="315" fill="url(#grid)"/>
+  <use xlink:href="#links"/>
+  <use xlink:href="#links" transform="translate(560 0) scale(-1 1)"/>
+  <g transform="translate(280 192)">
+    <use xlink:href="#plate" transform="scale(1.48)" stroke="#387e96" opacity=".44"/>
+    <use xlink:href="#plate" transform="scale(1.34)" stroke="#57bbcb" stroke-dasharray="3 5" opacity=".6"/>
+    <ellipse rx="163" ry="92" fill="url(#light)"/>
+    <g class="blade"><use xlink:href="#unit"/></g>
+  </g>
+  <g transform="translate(280 150)"><g class="blade middle"><use xlink:href="#unit"/></g></g>
+  <g transform="translate(280 108)"><g class="blade top">
+    <use xlink:href="#unit"/>
+    <ellipse rx="85" ry="43" fill="url(#light)" class="mark"/>
+    <g transform="translate(0 1) scale(1 .81)">
+      <use xlink:href="#vertex" filter="url(#bloom)" class="mark"/>
+      <use xlink:href="#vertex"/>
+    </g>
+  </g></g>
+</svg>

@@ -1,0 +1,36 @@
+What if you could practice cloud computing without a cloud account, credit card, or unexpected bills?
+
+Introducing Vertex onCloud — a local-first desktop cloud platform I’m building to make cloud engineering more accessible to developers, students, and DevOps enthusiasts.
+
+The idea is simple. Bring the cloud experience directly to your machine.
+
+With Vertex onCloud, you can:
+
+• Launch and manage EC2 instances.
+• Create S3 buckets and manage storage.
+• Execute Lambda functions locally.
+• Deploy containerized workloads using ECS.
+• Configure VPCs, subnets, and security groups.
+
+Under the hood
+
+• Golang — High-performance backend with concurrent operations.
+• Floci CLI — Local cloud emulation with 139 AWS service APIs.
+• Docker — Isolated workloads and execution environments.
+• Python — Local serverless function execution.
+
+The broader vision extends across AWS, Microsoft Azure, Google Cloud, and Oracle Cloud, with native desktop support for macOS, Windows, and Linux.
+
+I’m also exploring Agentic AI to enable natural language infrastructure provisioning, automated troubleshooting, and intelligent configuration recommendations.
+
+My goal is to make learning, experimenting, and building cloud infrastructure accessible to everyone, regardless of their budget.
+
+Zero cloud bills. Full freedom to experiment.
+
+Developed by Yash P Chokhat | Vertex Lab
+
+GitHub — https://github.com/yashchokhat/Vertex-onCloud
+
+I’d love to hear your feedback. What cloud service would you like to experiment with locally?
+
+#VertexOnCloud #CloudComputing #DevOps #Golang #AWS #Docker #AgenticAI #CloudEngineering #OpenSource #BuildInPublic

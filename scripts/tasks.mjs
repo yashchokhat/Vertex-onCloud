@@ -48,7 +48,10 @@ const check = () => {
 };
 function template() {
   // Keep the official native task files. Never overwrite an existing local task tree.
-  if (existsSync("desktop/Taskfile.yml")) return;
+  if (existsSync("desktop/Taskfile.yml")) {
+    copyFileSync("desktop/appicon.png", "desktop/build/appicon.png");
+    return;
+  }
   const stage = resolve(".tools/template");
   const src = join(stage, "vertex-oncloud");
   mkdirSync(stage, { recursive: true });
@@ -145,6 +148,7 @@ switch (task) {
     verify();
     break;
   case "build":
+    copyFileSync("desktop/appicon.png", "desktop/build/appicon.png");
     wails("build");
     if (
       process.platform === "darwin" &&

@@ -27,19 +27,19 @@ var validEnvKey = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 var validHandlerFn = regexp.MustCompile(`^[A-Za-z_$][A-Za-z0-9_$]*$`)
 
 type LambdaConfig struct {
-	FunctionName  string            `json:"FunctionName"`
-	FunctionArn   string            `json:"FunctionArn"`
-	Runtime       string            `json:"Runtime"`
-	Role          string            `json:"Role"`
-	Handler       string            `json:"Handler"`
-	Description   string            `json:"Description"`
-	Timeout       int               `json:"Timeout"`
-	MemorySize    int               `json:"MemorySize"`
-	CodeSize      int64             `json:"CodeSize"`
-	LastModified  string            `json:"LastModified"`
-	Version       string            `json:"Version"`
-	State         string            `json:"State"`
-	Architectures    []string          `json:"Architectures"`
+	FunctionName     string   `json:"FunctionName"`
+	FunctionArn      string   `json:"FunctionArn"`
+	Runtime          string   `json:"Runtime"`
+	Role             string   `json:"Role"`
+	Handler          string   `json:"Handler"`
+	Description      string   `json:"Description"`
+	Timeout          int      `json:"Timeout"`
+	MemorySize       int      `json:"MemorySize"`
+	CodeSize         int64    `json:"CodeSize"`
+	LastModified     string   `json:"LastModified"`
+	Version          string   `json:"Version"`
+	State            string   `json:"State"`
+	Architectures    []string `json:"Architectures"`
 	EphemeralStorage *struct {
 		Size int `json:"Size"`
 	} `json:"EphemeralStorage,omitempty"`
@@ -287,11 +287,11 @@ func (a LambdaAPI) handle(q Request) (any, error) {
 		return out.EventSourceMappings, nil
 	case "lambda:create":
 		var req struct {
-			FunctionName string   `json:"functionName"`
-			Runtime      string   `json:"runtime"`
-			Handler      string   `json:"handler"`
-			Role         string   `json:"role"`
-			Description  string   `json:"description"`
+			FunctionName     string `json:"functionName"`
+			Runtime          string `json:"runtime"`
+			Handler          string `json:"handler"`
+			Role             string `json:"role"`
+			Description      string `json:"description"`
 			Timeout          int    `json:"timeout"`
 			MemorySize       int    `json:"memorySize"`
 			EphemeralStorage int    `json:"ephemeralStorage"`
@@ -618,6 +618,19 @@ func (a LambdaAPI) handle(q Request) (any, error) {
 		}
 
 		if q.Method == "lambda:openTerminal" {
+			if runtime.GOOS != "darwin" {
+				host, err := socket("")
+				if err == nil {
+					args := append([]string{"--host", dockerEndpoint(host), "run", "-it"}, dockerArgs[1:]...)
+					err = startDockerConsole(append(args, image, "/bin/sh"))
+				}
+				if err != nil {
+					_ = os.RemoveAll(workDir)
+					return nil, fmt.Errorf("open Lambda console: %w", err)
+				}
+				time.AfterFunc(10*time.Minute, func() { _ = os.RemoveAll(workDir) })
+				return map[string]any{"opened": true}, nil
+			}
 			var envFlags strings.Builder
 			for k, v := range req.Env {
 				if validEnvKey.MatchString(k) {
@@ -630,19 +643,15 @@ func (a LambdaAPI) handle(q Request) (any, error) {
 				"PATH=\"$PATH:/usr/local/bin:/opt/homebrew/bin\"; clear; echo %s; echo %s; echo ''; exec docker run --rm -it --network none -m %dm%s -v %s:/var/task:ro -w /var/task %s /bin/sh",
 				shQuote(banner), shQuote(sub), max(128, min(req.MemoryMB, 4096)), envFlags.String(), shQuote(workDir), image,
 			)
-			if runtime.GOOS == "darwin" {
-				esc := strings.ReplaceAll(cmdStr, `\`, `\\`)
-				esc = strings.ReplaceAll(esc, `"`, `\"`)
-				script := fmt.Sprintf("tell application \"Terminal\"\nactivate\ndo script \"%s\"\nend tell", esc)
-				if err := exec.Command("/usr/bin/osascript", "-e", script).Start(); err != nil {
-					_ = os.RemoveAll(workDir)
-					return nil, fmt.Errorf("Could not open Terminal: %w", err)
-				}
-				go func() { time.Sleep(10 * time.Minute); _ = os.RemoveAll(workDir) }()
-				return map[string]any{"opened": true, "command": cmdStr}, nil
+			esc := strings.ReplaceAll(cmdStr, `\`, `\\`)
+			esc = strings.ReplaceAll(esc, `"`, `\"`)
+			script := fmt.Sprintf("tell application \"Terminal\"\nactivate\ndo script \"%s\"\nend tell", esc)
+			if err := exec.Command("/usr/bin/osascript", "-e", script).Start(); err != nil {
+				_ = os.RemoveAll(workDir)
+				return nil, fmt.Errorf("Could not open Terminal: %w", err)
 			}
-			_ = os.RemoveAll(workDir)
-			return map[string]any{"opened": false, "command": cmdStr}, nil
+			time.AfterFunc(10*time.Minute, func() { _ = os.RemoveAll(workDir) })
+			return map[string]any{"opened": true}, nil
 		}
 
 		defer os.RemoveAll(workDir)

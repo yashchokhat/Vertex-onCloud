@@ -986,16 +986,6 @@
   border-color: #c83529;
   color: #c83529;
 }
-.ec2LaunchGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  gap: 20px;
-  align-items: start;
-}
-.ec2Summary {
-  position: sticky;
-  top: 66px;
-}
 .ec2TileRow {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -1043,15 +1033,6 @@
 .cloud .muted {
   color: var(--sub);
 }
-@media (max-width: 1020px) {
-  .ec2LaunchGrid {
-    grid-template-columns: 1fr;
-  }
-  .ec2Summary {
-    position: static;
-  }
-}
-
 /* AWS console polish & minimal transitions/transformations */
 @keyframes vtx-fade-up {
   from {
@@ -1386,11 +1367,6 @@
   border-color: var(--link);
   color: var(--link);
 }
-.summaryMeter {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
 
 /* Minimal app-wide micro-animations (disabled under reduced motion) */
 @keyframes vtx-backdrop-in {
@@ -1557,48 +1533,6 @@
   color: var(--sub);
   margin-top: 8px;
 }
-.storageRow {
-  display: grid;
-  grid-template-columns: 44px 100px 150px 1fr auto;
-  gap: 10px;
-  align-items: center;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--canvas);
-}
-.storageRow input[type="number"] {
-  width: 100%;
-}
-.ec2Summary .awsSummaryBtn {
-  width: 100%;
-  min-height: 36px;
-  font-weight: 700;
-}
-.ec2Summary dl.compact > div {
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 7px;
-  margin: 7px 0;
-}
-.ec2Summary dl.compact > div:last-child {
-  border-bottom: none;
-}
-.ec2Summary dt a {
-  color: var(--link);
-  text-decoration: none;
-  font-size: 12.5px;
-}
-.ec2Summary dt a:hover {
-  text-decoration: underline;
-}
-.ec2Summary dd {
-  font-size: 12.5px;
-  text-align: right;
-  max-width: 165px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .sgRuleList {
   display: flex;
   flex-wrap: wrap;
@@ -1623,11 +1557,6 @@
 }
 .sgRuleChip button.plain:hover {
   color: #d13212;
-}
-@media (max-width: 720px) {
-  .storageRow {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .vtxSpinner,
@@ -1926,16 +1855,6 @@ body.vtx-hidden *::after {
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-  }
-}
-@keyframes ob-img-settle {
-  from {
-    opacity: 0.4;
-    transform: scale(1.035);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 @keyframes ob-leave {
@@ -2875,7 +2794,6 @@ body.vtx-hidden *::after {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: ob-img-settle 620ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .obMediaFrame {
   position: absolute;
@@ -2972,6 +2890,7 @@ body.vtx-hidden *::after {
     grid-template-columns: 1fr;
     align-content: center;
   }
+  .obVisualWrap,
   .obMedia {
     order: -1;
   }
@@ -2990,7 +2909,6 @@ body.vtx-hidden *::after {
   .obStage[data-dir="next"],
   .obStage[data-dir="prev"],
   .obDetails,
-  .obMedia img,
   .onboard.leaving {
     animation: none !important;
   }
@@ -3020,5 +2938,230 @@ body.vtx-hidden *::after {
   .cloud .serviceItem .star {
     transition: none !important;
     transform: none !important;
+  }
+}
+
+/* Size the launch form against the space left by the collapsible service rail. */
+.ec2Launch {
+  container: launch / inline-size;
+}
+.ec2Launch > .serviceHeaderRow {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.ec2LaunchGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(270px, 28%, 324px);
+  gap: 20px;
+  align-items: start;
+}
+.ec2LaunchMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 18px;
+  container: fields / inline-size;
+}
+.cloud .ec2Launch .box {
+  padding: 20px;
+  margin: 0;
+  scroll-margin-top: 110px;
+}
+.ec2LaunchMain > section,
+.ec2Launch .ec2Summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cloud
+  .ec2Launch
+  :is(
+    .row,
+    .osGrid,
+    .amiPreview,
+    .ec2LaunchHead,
+    h2,
+    dl,
+    small,
+    label,
+    textarea
+  ) {
+  margin: 0;
+}
+.ec2Launch .ec2LaunchHead {
+  align-items: flex-start;
+}
+.ec2Launch .ec2LaunchHead > div {
+  flex: 1;
+  min-width: 0;
+}
+.cloud .ec2LaunchHead h2 {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.cloud .ec2LaunchHead small {
+  margin-top: 3px;
+}
+.ec2Launch .stepBadge {
+  background: var(--active);
+  color: var(--link);
+  border: 1px solid var(--link);
+}
+.ec2Launch .row > .ec2LaunchHead {
+  flex: 1;
+}
+.ec2Launch .osGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.cloud .ec2Launch .osCard {
+  white-space: normal;
+  line-height: 1.3;
+}
+.cloud .ec2Launch label:not(:has(input[type="checkbox"])) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  min-width: 0;
+}
+.cloud .ec2Launch :is(input:not([type="checkbox"], [type="radio"]), select) {
+  width: 100%;
+  min-height: 38px;
+  display: block;
+  margin: 0;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+.ec2Launch :is(.formGrid2, .formGrid3, .kvGrid3, .storageRow) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.ec2Launch .kvGrid3 {
+  align-items: start;
+}
+.ec2Launch .storageRow label:last-child {
+  grid-column: 1/-1;
+}
+.ec2Launch summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--link);
+}
+.ec2Launch details[open] > * + * {
+  margin-top: 14px;
+}
+.cloud .ec2Launch details[open] > label {
+  margin-top: 16px;
+}
+.cloud .ec2Launch .tools:not(.pillRow) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.cloud #ec2-sec-name .tools {
+  grid-template-columns: 1fr 1fr auto;
+}
+.cloud .ec2Launch .ec2TypeTable {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.ec2TypeTable :is(td, th) {
+  font-size: 13px;
+}
+.cloud .ec2TypeTable :is(td, th) {
+  padding: 10px 8px;
+}
+.cloud .ec2TypeTable td:last-child {
+  white-space: normal;
+  min-width: 98px;
+}
+.ec2Launch .ec2Summary {
+  position: sticky;
+  top: 66px;
+  max-height: calc(100vh - 86px);
+  overflow: auto;
+}
+.ec2Summary .awsSummaryBtn {
+  width: 100%;
+  min-height: 38px;
+}
+.cloud .ec2Summary dl.compact > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.cloud .ec2Summary dl.compact > .longValue {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.cloud .ec2Summary .longValue dd {
+  text-align: left;
+}
+.cloud .ec2Launch .kvGrid3 > div,
+.cloud .ec2Launch dd {
+  margin: 0;
+}
+
+.cloud .ec2Launch select {
+  appearance: none;
+  height: 38px;
+  padding-right: 34px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--sub) 50%),
+    linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) center,
+    calc(100% - 12px) center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  .cloud .ec2Launch select {
+    appearance: auto;
+    background-image: none;
+  }
+}
+.ec2Summary dt a {
+  color: var(--link);
+  text-decoration: none;
+}
+.ec2Summary dt a:hover {
+  text-decoration: underline;
+}
+.ec2Summary dd {
+  text-align: right;
+  margin: 0;
+  font-weight: 600;
+}
+.ec2Summary .s3TabStack {
+  gap: 10px;
+}
+@container launch (max-width:810px) {
+  .ec2LaunchGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ec2Launch .ec2Summary {
+    position: static;
+    max-height: none;
+  }
+}
+@container fields (max-width:480px) {
+  .ec2Launch .osGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cloud #ec2-sec-name .tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cloud .ec2LaunchMain .box {
+    padding: 15px;
   }
 }

@@ -348,7 +348,7 @@ function Root({ send, Primary }: { send: Send; Primary: Primary }) {
     <main className="choose">
       <section>
         <div className="identity01">
-          <img src="./vertex.png" alt="" />
+          <img src="./vertex-app.png" alt="" />
           Vertex <span>onCloud</span>
         </div>
         <h1 tabIndex={-1}>Choose a cloud provider</h1>
@@ -531,7 +531,7 @@ function Panel({
     <main className="setup">
       <article>
         <header>
-          <img width="40" height="40" src="./vertex.png" alt="" />
+          <img width="40" height="40" src="./vertex-app.png" alt="" />
           <strong>
             Vertex <span>onCloud</span>
           </strong>

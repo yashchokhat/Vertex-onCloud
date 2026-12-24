@@ -393,7 +393,7 @@ export function Console({
     <div className={"cloud " + id + (prefs.dark ? " night" : "")}>
       <div ref={bar} className="top">
         <button aria-label="Console home" onClick={goHome}>
-          <img src="./vertex.png" alt="Vertex" />
+          <img src="./vertex-app.png" alt="Vertex" />
           {!aws && <strong>{names[id]}</strong>}
         </button>
         <button aria-label="Services" onClick={() => menu("services")}>

@@ -250,7 +250,7 @@ export function CreatorOrbit() {
             style={{
               left: `${(x / 520) * 100}%`,
               top: `${(y / 330) * 100}%`,
-              animationDelay: `${(i * 0.28).toFixed(2)}s`,
+              animationDelay: `${0.55 + i * 0.055}s, ${0.12 + i * 0.055}s`,
             }}
             title={item.label}
             aria-label={item.label}

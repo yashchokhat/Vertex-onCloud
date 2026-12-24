@@ -94,7 +94,7 @@ export function EnvCheck({
       <section className="envShell">
         <header className="envTop">
           <div className="obBrand">
-            <img src="./vertex.png" alt="" width="34" height="34" />
+            <img src="./vertex-app.png" alt="" width="34" height="34" />
             <strong>
               Vertex <span>onCloud</span>
             </strong>

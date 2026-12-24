@@ -1,4 +1,4 @@
-// Render the folded V at native icon sizes with four samples per axis.
+// Render the Vertex mark on a rounded desktop tile with 4× supersampling.
 package main
 
 import (
@@ -18,8 +18,15 @@ func sample(x, y float64) color.NRGBA {
 	if dx*dx+dy*dy > 18*18 {
 		return color.NRGBA{}
 	}
-	u, v := int((x-7)/86*float64(logo.Bounds().Dx())), int((y-7)/86*float64(logo.Bounds().Dy()))
-	return color.NRGBAModel.Convert(logo.At(u, v)).(color.NRGBA)
+	// Separate the existing cyan cloud mark from the splash's black canvas.
+	// Render one shared tile for macOS, the desktop packagers and the console.
+	u, v := int((x-9)/82*float64(logo.Bounds().Dx())), int((y-9)/82*float64(logo.Bounds().Dy()))
+	_, g, b, _ := logo.At(u, v).RGBA()
+	coverage := float64(max(g, b)) / 65535
+	glow := math.Max(0, 1-math.Hypot(x-25, y-8)/85)
+	edge := math.Max(0, math.Hypot(dx, dy)-16.9)
+	mix := func(bg, fg float64) uint8 { return uint8(bg*(1-coverage) + fg*coverage) }
+	return color.NRGBA{R: mix(5+7*glow+27*edge, 12+150*glow), G: mix(14+54*glow+51*edge, 192+63*glow), B: mix(32+63*glow+54*edge, 255), A: 255}
 }
 func must(err error) {
 	if err != nil {
@@ -52,6 +59,9 @@ func main() {
 		}
 		var buf bytes.Buffer
 		must(png.Encode(&buf, canvas))
+		if size == 128 {
+			must(os.WriteFile("desktop/frontend/public/vertex-app.png", buf.Bytes(), 0644))
+		}
 		if size == 1024 {
 			must(os.WriteFile("desktop/appicon.png", buf.Bytes(), 0644))
 		}
